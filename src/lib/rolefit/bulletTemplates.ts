@@ -710,6 +710,318 @@ const SPECIFIC_TEMPLATES: Record<string, Array<{ tag: string; text: string }>> =
       text: 'Tested value-based Pricing Strategy proposals across [N] live prospect negotiations, improving win rate by [X%].',
     },
   ],
+
+  // =========================================================================
+  // MECHANICAL & INDUSTRIAL ENGINEERING
+  // =========================================================================
+  CAD: [
+    {
+      tag: 'XYZ Design Impact',
+      text: 'Designed [N] precision mechanical assemblies in 3D CAD with full tolerance checks, reducing component mass by [X%] without sacrificing stiffness.',
+    },
+    {
+      tag: 'DFM Readiness',
+      text: 'Converted conceptual sketches into manufacturing-ready CAD drawings, cutting prototype fabrication turnaround by [X days].',
+    },
+  ],
+  SolidWorks: [
+    {
+      tag: 'XYZ Engineering',
+      text: 'Modeled [N+ multi-part assemblies] in SolidWorks and validated fit via interference checks, eliminating [X%] of assembly rework.',
+    },
+    {
+      tag: 'Simulation & Drawings',
+      text: 'Created parametric SolidWorks models and GD&T engineering drawings for [capstone/lab mechanism], meeting all target load specs.',
+    },
+  ],
+  AutoCAD: [
+    {
+      tag: 'Layout & Drafting',
+      text: 'Drafted detailed 2D facility and component schematics in AutoCAD for [production line/project], accelerating layout review by [X%].',
+    },
+    {
+      tag: 'Documentation',
+      text: 'Updated [N+] technical floorplans and mechanical diagrams in AutoCAD to ensure [100%] audit compliance.',
+    },
+  ],
+  MATLAB: [
+    {
+      tag: 'Data & Simulation',
+      text: 'Built automated MATLAB scripts to process [N+] sensor test runs, cutting post-processing analysis time from [X hours] to [Y minutes].',
+    },
+    {
+      tag: 'Control Modeling',
+      text: 'Simulated dynamic thermal and vibration responses in MATLAB/Simulink, improving prediction accuracy vs. lab measurements to [X%].',
+    },
+  ],
+  FEA: [
+    {
+      tag: 'Structural Validation',
+      text: 'Conducted structural FEA stress and fatigue simulations across [N] load cases, identifying weak joints and raising safety factor by [X%].',
+    },
+    {
+      tag: 'Weight Optimization',
+      text: 'Iterated bracket geometry using FEA topology insights, trimming material cost by [X%] while meeting peak load limits.',
+    },
+  ],
+  'Root Cause Analysis': [
+    {
+      tag: 'Defect Reduction',
+      text: 'Led Root Cause Analysis (5 Whys & FMEA) on recurring [assembly/test] failures, cutting line scrap rate by [X%] within [N weeks].',
+    },
+    {
+      tag: 'Corrective Action',
+      text: 'Documented structured Root Cause Analysis findings and corrective controls for [N] field incidents, preventing repeat defects.',
+    },
+  ],
+  'Six Sigma': [
+    {
+      tag: 'Process Improvement',
+      text: 'Applied Six Sigma (DMAIC) methodology to [manufacturing/fulfillment step], reducing cycle-time variance by [X%] and saving [CHF/EUR XK/yr].',
+    },
+    {
+      tag: 'Quality Metric',
+      text: 'Built Six Sigma control charts across [N+] production batches to detect process drift early and raise first-pass yield to [X%].',
+    },
+  ],
+  'Quality Assurance': [
+    {
+      tag: 'ISO / SPC',
+      text: 'Executed Quality Assurance inspection protocols across [N+] parts per week, cutting customer defect escapes by [X%].',
+    },
+    {
+      tag: 'Audit Readiness',
+      text: 'Standardized Quality Assurance checklists and calibration logs aligned with ISO 9001 requirements across [N] workstations.',
+    },
+  ],
+  Manufacturing: [
+    {
+      tag: 'DFM Optimization',
+      text: 'Collaborated with technicians on Design for Manufacturing (DFM) refinements, lowering unit machining cost by [X%] across [N] parts.',
+    },
+    {
+      tag: 'Throughput',
+      text: 'Redesigned assembly jigs for [Manufacturing cell], boosting hourly output by [X%] while maintaining strict quality tolerances.',
+    },
+  ],
+  BOM: [
+    {
+      tag: 'BOM Accuracy',
+      text: 'Audited and structured multi-level engineering BOM records across [N+] SKUs, reducing procurement ordering errors by [X%].',
+    },
+    {
+      tag: 'Cost Roll-Up',
+      text: 'Built an automated BOM cost roll-up tracker comparing [N] alternate suppliers, identifying [X%] unit cost savings.',
+    },
+  ],
+  'Testing & Validation': [
+    {
+      tag: 'Test Protocol',
+      text: 'Authored and executed Testing & Validation bench plans across [N] prototypes, verifying reliability over [X,000+] load cycles.',
+    },
+    {
+      tag: 'Lab Automation',
+      text: 'Standardized Testing & Validation reporting templates for [engineering team], cutting sign-off review time by [X%].',
+    },
+  ],
+
+  // =========================================================================
+  // DIGITAL MARKETING & GROWTH
+  // =========================================================================
+  SEO: [
+    {
+      tag: 'Organic Growth',
+      text: 'Executed on-page and technical SEO audits across [N+] landing pages, lifting non-branded organic search traffic by [X%] in [M months].',
+    },
+    {
+      tag: 'Keyword Strategy',
+      text: 'Built a search-intent SEO keyword roadmap targeting [N] high-converting queries, driving [X+] incremental monthly sign-ups.',
+    },
+  ],
+  SEM: [
+    {
+      tag: 'Paid Search ROI',
+      text: 'Managed SEM (Google Ads) keyword bidding and ad-copy tests across a [CHF/EUR XK] budget, improving ROAS by [X%] and cutting CPA by [Y%].',
+    },
+    {
+      tag: 'Search Capture',
+      text: 'Restructured SEM campaign ad groups and negative-keyword lists, raising click-through rate (CTR) from [X%] to [Y%].',
+    },
+  ],
+  'Paid Social': [
+    {
+      tag: 'Acquisition Scale',
+      text: 'Launched and optimized Paid Social acquisition tests across [LinkedIn/TikTok/Instagram], generating [N+] qualified leads at [X%] lower CPL.',
+    },
+    {
+      tag: 'Creative Testing',
+      text: 'Ran weekly Paid Social creative and audience experiments across [N] segments, lifting conversion rate by [X%].',
+    },
+  ],
+  'Meta Ads': [
+    {
+      tag: 'ROAS Improvement',
+      text: 'Managed [N] Meta Ads campaigns across Facebook and Instagram Reels, scaling monthly reach to [X0K+] while lifting ROAS by [Y%].',
+    },
+    {
+      tag: 'Audience Retargeting',
+      text: 'Built segmented Meta Ads retargeting funnels for cart abandoners, recovering [X%] of lost checkouts within [N days].',
+    },
+  ],
+  'Content Strategy': [
+    {
+      tag: 'Editorial Growth',
+      text: 'Owned a multi-channel Content Strategy calendar publishing [N+] weekly assets, growing engaged audience reach by [X%].',
+    },
+    {
+      tag: 'Conversion Copy',
+      text: 'Aligned Content Strategy themes with customer pain points from [N] interviews, increasing blog-to-signup conversions by [X%].',
+    },
+  ],
+  'Conversion Rate Optimization': [
+    {
+      tag: 'Funnel Lift',
+      text: 'Led Conversion Rate Optimization (CRO) experiments on checkout and signup pages, increasing visitor-to-lead conversion by [X%].',
+    },
+    {
+      tag: 'UX Diagnostics',
+      text: 'Analyzed scroll heatmaps and funnel drop-offs for Conversion Rate Optimization, eliminating [N] friction steps on mobile.',
+    },
+  ],
+  'Email Marketing': [
+    {
+      tag: 'Lifecycle Revenue',
+      text: 'Built segmented Email Marketing onboarding and win-back flows for [N,000+] subscribers, achieving [X%] open rate and [Y%] CTR.',
+    },
+    {
+      tag: 'A/B Optimization',
+      text: 'Tested subject lines and send-time cadence in Email Marketing campaigns, lifting repeat-purchase conversions by [X%].',
+    },
+  ],
+  'Campaign Analytics': [
+    {
+      tag: 'Attribution & ROI',
+      text: 'Built automated Campaign Analytics dashboards tracking CAC, ROAS, and channel attribution across [N] paid and organic channels.',
+    },
+    {
+      tag: 'Budget Reallocation',
+      text: 'Used Campaign Analytics cohort data to reallocate [X%] of ad spend toward top-performing creatives, lifting pipeline ROI by [Y%].',
+    },
+  ],
+  'Brand Positioning': [
+    {
+      tag: 'Messaging Clarity',
+      text: 'Refined Brand Positioning guidelines and value-proposition messaging across [N] campaign touchpoints, lifting ad recall by [X%].',
+    },
+    {
+      tag: 'Market Research',
+      text: 'Benchmarked [N] regional competitors to sharpen Brand Positioning for a DACH product launch targeting [audience segment].',
+    },
+  ],
+  HubSpot: [
+    {
+      tag: 'CRM Automation',
+      text: 'Configured automated HubSpot lead-scoring and email nurturing workflows across [N+] contacts, lifting MQL-to-SQL conversion by [X%].',
+    },
+    {
+      tag: 'Pipeline Hygiene',
+      text: 'Built weekly HubSpot funnel dashboards for marketing and sales leads, improving campaign attribution accuracy across [N] channels.',
+    },
+  ],
+
+  // =========================================================================
+  // OPERATIONS & SUPPLY CHAIN
+  // =========================================================================
+  'Supply Chain Management': [
+    {
+      tag: 'Lead-Time Reduction',
+      text: 'Analyzed end-to-end Supply Chain Management bottlenecks across [N] regional warehouses, cutting average order lead time by [X%].',
+    },
+    {
+      tag: 'Resilience Planning',
+      text: 'Mapped Tier-1 supplier risks for Supply Chain Management continuity reviews, securing backup capacity for [X%] of critical SKUs.',
+    },
+  ],
+  'Inventory Optimization': [
+    {
+      tag: 'Working Capital',
+      text: 'Built Excel/SQL Inventory Optimization models (ABC classification & safety stock) across [N+] SKUs, cutting excess stock by [X%] with [99%] availability.',
+    },
+    {
+      tag: 'Stockout Reduction',
+      text: 'Recalibrated reorder points via Inventory Optimization analysis, reducing peak-season stockouts by [X%] across [N] categories.',
+    },
+  ],
+  'Lean Operations': [
+    {
+      tag: 'Waste Elimination',
+      text: 'Facilitated Lean Operations (5S & Value Stream Mapping) workshops on the fulfillment floor, reducing pick-and-pack time by [X%].',
+    },
+    {
+      tag: 'Standard Work',
+      text: 'Implemented Lean Operations visual KPI boards across [N] shifts, raising daily throughput by [X%] with zero added headcount.',
+    },
+  ],
+  'ERP / SAP': [
+    {
+      tag: 'ERP Reporting',
+      text: 'Extracted and reconciled order, inventory, and invoice records from ERP / SAP into automated Excel dashboards, saving [X hours/week].',
+    },
+    {
+      tag: 'Master Data Hygiene',
+      text: 'Audited [N+] material master and vendor entries in ERP / SAP, reducing purchase-order discrepancies by [X%].',
+    },
+  ],
+  Procurement: [
+    {
+      tag: 'Cost Savings',
+      text: 'Supported Procurement RFQ comparisons across [N] European suppliers, helping negotiate [X%] unit cost reductions (~[CHF/EUR XK/yr]).',
+    },
+    {
+      tag: 'Sourcing Cycle',
+      text: 'Standardized Procurement bid evaluation scorecards across [N] categories, shortening vendor selection cycles by [X days].',
+    },
+  ],
+  Logistics: [
+    {
+      tag: 'Freight Efficiency',
+      text: 'Consolidated regional Logistics carrier routes and shipment schedules across [N] lanes, trimming freight cost per unit by [X%].',
+    },
+    {
+      tag: 'On-Time Delivery',
+      text: 'Coordinated daily Logistics dispatch exceptions with 3PL partners, lifting on-time delivery (OTIF) from [X%] to [Y%].',
+    },
+  ],
+  'Process Mapping': [
+    {
+      tag: 'Workflow Clarity',
+      text: 'Created end-to-end Process Mapping diagrams and SOPs for [N] core warehouse workflows, cutting new-hire ramp time by [X%].',
+    },
+    {
+      tag: 'Bottleneck Fix',
+      text: 'Identified [N] handoff delays through cross-functional Process Mapping, reducing order-to-ship cycle time by [X hours].',
+    },
+  ],
+  'Demand Forecasting': [
+    {
+      tag: 'Forecast Accuracy',
+      text: 'Built weekly Demand Forecasting models in Excel/Python across [N+] seasonal SKUs, lowering forecast error (MAPE) by [X%].',
+    },
+    {
+      tag: 'S&OP Alignment',
+      text: 'Synthesized sales trends and promotion calendars for monthly Demand Forecasting (S&OP) reviews with supply planners.',
+    },
+  ],
+  'KPI Tracking': [
+    {
+      tag: 'Operational Visibility',
+      text: 'Designed automated KPI Tracking dashboards monitoring OTIF, fill rate, and dock-to-stock time across [N] distribution hubs.',
+    },
+    {
+      tag: 'SLA Adherence',
+      text: 'Established weekly KPI Tracking exception alerts for regional managers, improving SLA compliance from [X%] to [Y%].',
+    },
+  ],
 };
 
 function getCategoryFallbackTemplates(
@@ -807,6 +1119,51 @@ function getCategoryFallbackTemplates(
           text: `Collaborated with [N] engineers to turn ${keyword} specs into responsive, accessible production interfaces.`,
         },
       ];
+    case 'engineering':
+      return [
+        {
+          tag: 'XYZ Engineering',
+          text: `Applied ${keyword} to design and validate [mechanical assembly/component], improving reliability by [X%] while cutting unit cost by [Y%].`,
+        },
+        {
+          tag: 'Testing & DFM',
+          text: `Executed ${keyword} analyses across [N] prototype iterations in [lab/internship], resolving [key failure mode] before production release.`,
+        },
+        {
+          tag: 'Documentation',
+          text: `Standardized ${keyword} specifications and engineering documentation across [N] teammates to streamline manufacturing handoff.`,
+        },
+      ];
+    case 'marketing':
+      return [
+        {
+          tag: 'Growth Impact',
+          text: `Leveraged ${keyword} across [N] digital campaigns, lifting qualified leads by [X%] while reducing cost per acquisition by [Y%].`,
+        },
+        {
+          tag: 'Experimentation',
+          text: `Ran structured ${keyword} A/B tests across [N+ monthly visitors], driving a [X%] uplift in conversion rate.`,
+        },
+        {
+          tag: 'Channel Reporting',
+          text: `Tracked ${keyword} attribution and ROI metrics weekly to guide budget allocation for [marketing/growth team].`,
+        },
+      ];
+    case 'operations':
+      return [
+        {
+          tag: 'Operational Impact',
+          text: `Applied ${keyword} across [N] warehouse/supply workflows, cutting turnaround time by [X%] and improving on-time delivery to [Y%].`,
+        },
+        {
+          tag: 'Cost & Efficiency',
+          text: `Analyzed operational data with ${keyword} across [N+ SKUs/orders], identifying [CHF/EUR XK] in annual efficiency savings.`,
+        },
+        {
+          tag: 'Cross-Functional',
+          text: `Partnered with suppliers and operations leads on ${keyword} standard operating procedures, eliminating [N] recurring bottlenecks.`,
+        },
+      ];
     case 'business':
     case 'domain':
     default:
@@ -839,4 +1196,44 @@ export function getBulletTemplatesForKeyword(
     tag: item.tag,
     text: item.text,
   }));
+}
+
+/**
+ * Dynamic 1-line educational coaching explanation shown inside the Missing Keyword
+ * drawer so applicants understand WHY adding a skill (and proving it in a bullet) matters.
+ */
+export function getKeywordWhyItMatters(
+  keyword: string,
+  category: SkillCategory | 'domain',
+  jdMentions: number
+): string {
+  const priorityPrefix =
+    jdMentions >= 2
+      ? `High priority (mentioned ${jdMentions}× in this posting): `
+      : 'Role-relevant signal: ';
+
+  switch (category) {
+    case 'consulting':
+      return `${priorityPrefix}Consulting screeners look for structured problem-solving proof — pairing "${keyword}" in Skills with 1 outcome-driven bullet signals client readiness.`;
+    case 'finance':
+      return `${priorityPrefix}Finance and investment teams filter heavily for technical rigor — showing "${keyword}" alongside a quantified model or deal bullet proves hands-on readiness.`;
+    case 'swe':
+      return `${priorityPrefix}ATS filters and engineering managers scan directly for "${keyword}" — listing it in Skills and demonstrating it in 1 shipped bullet proves real production usage.`;
+    case 'engineering':
+      return `${priorityPrefix}Engineering hiring teams screen for concrete lab and design tool fluency — showing "${keyword}" in Skills plus 1 validated project bullet proves hands-on execution.`;
+    case 'marketing':
+      return `${priorityPrefix}Growth teams prioritize measurable channel impact — pairing "${keyword}" with a conversion, ROAS, or reach metric separates real execution from buzzwords.`;
+    case 'operations':
+      return `${priorityPrefix}Operations recruiters look for measurable efficiency gains — tying "${keyword}" to lead-time, cost, or OTIF improvements demonstrates operational impact.`;
+    case 'pm':
+      return `${priorityPrefix}Product recruiters look for user-centric ownership — referencing "${keyword}" in 1 concrete feature or launch bullet proves end-to-end product thinking.`;
+    case 'data':
+      return `${priorityPrefix}Analytics teams filter for hands-on tooling — pairing "${keyword}" in Skills with a dataset or dashboard outcome bullet shows you turn data into decisions.`;
+    case 'design':
+      return `${priorityPrefix}Design and product teams look for applied craft — showing "${keyword}" alongside a usability or conversion outcome proves user-centered impact.`;
+    case 'business':
+    case 'domain':
+    default:
+      return `${priorityPrefix}ATS keyword filters and hiring managers scan for "${keyword}" — mention it once naturally in Skills and back it up with 1 measurable bullet (no need to repeat it).`;
+  }
 }

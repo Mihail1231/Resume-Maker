@@ -5,25 +5,31 @@ export type SkillCategory =
   | 'business'
   | 'consulting'
   | 'finance'
-  | 'design';
+  | 'design'
+  | 'engineering'
+  | 'marketing'
+  | 'operations';
 
 export interface SkillEntry {
   canonical: string;
   category: SkillCategory;
   /** Case-insensitive aliases / synonyms (canonical itself is always included). */
   aliases: string[];
-  /** Case-sensitive aliases for short ambiguous acronyms like R, Go, C, PM, BI, VC, PE, IM, LBO. */
+  /** Case-sensitive aliases for short ambiguous acronyms like R, Go, C, PM, BI, VC, PE, IM, LBO, FEA, BOM, CRO. */
   caseSensitiveAliases?: string[];
 }
 
 export const CATEGORY_LABELS: Record<SkillCategory, string> = {
   consulting: 'Consulting & Strategy',
   finance: 'M&A / IB & VC / PE',
-  business: 'Business, GTM & Ops',
+  business: 'Business & GTM',
   pm: 'Product',
   data: 'Data & Analytics',
-  swe: 'Engineering & AI',
+  swe: 'Software & AI',
   design: 'Design & Tools',
+  engineering: 'Mech & Industrial Eng',
+  marketing: 'Marketing & Growth',
+  operations: 'Operations & Supply Chain',
 };
 
 /**
@@ -98,21 +104,22 @@ export const SKILL_DICTIONARY: SkillEntry[] = [
   { canonical: 'Market Validation', category: 'business', aliases: ['market validation', 'customer validation', 'demand signals', 'offer logic', 'product-market fit'] },
   { canonical: 'Partnership Development', category: 'business', aliases: ['partnership development', 'partnership mapping', 'strategic partnerships', 'partnerships', 'sponsorships', 'channel partnerships'] },
   { canonical: 'Positioning & Messaging', category: 'business', aliases: ['positioning', 'product positioning', 'value proposition', 'commercial communication', 'use cases'] },
-  { canonical: 'CRM', category: 'business', aliases: ['salesforce', 'hubspot', 'pipedrive', 'customer relationship management', 'crm-based'], caseSensitiveAliases: ['CRM'] },
+  { canonical: 'CRM', category: 'business', aliases: ['salesforce', 'pipedrive', 'customer relationship management', 'crm-based'], caseSensitiveAliases: ['CRM'] },
   { canonical: 'Business Analysis', category: 'business', aliases: ['business analysis', 'business analyst', 'gap analysis'] },
-  { canonical: 'Process Optimization', category: 'business', aliases: ['process optimization', 'process improvement', 'operational efficiency', 'workflow automation', 'six sigma'] },
+  { canonical: 'Process Optimization', category: 'business', aliases: ['process optimization', 'process improvement', 'operational efficiency', 'workflow automation'] },
   { canonical: 'Project Management', category: 'business', aliases: ['project management', 'project coordination', 'timeline management', 'project delivery'] },
   { canonical: 'Strategic Planning', category: 'business', aliases: ['strategic planning', 'business strategy', 'strategic initiatives', 'strategic decision-making'] },
-  { canonical: 'Operations Management', category: 'business', aliases: ['operations management', 'business operations', 'bizops', 'supply chain', 'inventory management'] },
-  { canonical: 'Marketing Analytics', category: 'business', aliases: ['marketing analytics', 'digital marketing', 'campaign performance', 'campaign roi', 'instagram marketing'] },
-  { canonical: 'SEO / SEM', category: 'business', aliases: ['seo', 'sem', 'search engine optimization', 'google ads'] },
+  { canonical: 'Operations Management', category: 'operations', aliases: ['operations management', 'business operations', 'bizops'] },
+  { canonical: 'Marketing Analytics', category: 'marketing', aliases: ['marketing analytics', 'digital marketing', 'instagram marketing'] },
+  { canonical: 'SEO', category: 'marketing', aliases: ['seo', 'search engine optimization', 'organic search', 'on-page seo', 'technical seo'] },
+  { canonical: 'SEM', category: 'marketing', aliases: ['sem', 'search engine marketing', 'google ads', 'paid search', 'ppc'] },
   { canonical: 'Presentation Skills', category: 'business', aliases: ['presentation skills', 'presentation decks', 'google slides', 'executive presentations'] },
   { canonical: 'Communication', category: 'business', aliases: ['communication', 'written communication', 'verbal communication', 'communication skills'] },
   { canonical: 'Problem Solving', category: 'business', aliases: ['problem solving', 'problem-solving', 'critical thinking', 'analytical thinking'] },
   { canonical: 'Leadership', category: 'business', aliases: ['leadership', 'team leadership', 'mentoring', 'founder and president'] },
   { canonical: 'Client Management', category: 'business', aliases: ['client management', 'account management', 'customer success', 'client relationships'] },
   { canonical: 'Risk & Crisis Management', category: 'business', aliases: ['risk analysis', 'risk management', 'crisis management', 'compliance', 'auditing'] },
-  { canonical: 'Vendor Management', category: 'business', aliases: ['vendor management', 'procurement', 'supplier management'] },
+  { canonical: 'Vendor Management', category: 'operations', aliases: ['vendor management', 'supplier management', 'supplier relationships'] },
   { canonical: 'E-Commerce', category: 'business', aliases: ['e-commerce', 'ecommerce', 'conversion funnel', 'conversion funnels', 'secondary market'] },
   { canonical: 'Revenue Operations', category: 'business', aliases: ['revenue operations', 'revops', 'sales operations', 'pipeline analysis'] },
   { canonical: 'Cost Reduction', category: 'business', aliases: ['cost reduction', 'margin optimization', 'cost analysis', 'cost transformation'] },
@@ -202,7 +209,7 @@ export const SKILL_DICTIONARY: SkillEntry[] = [
   // Testing & CS Fundamentals
   { canonical: 'Unit Testing', category: 'swe', aliases: ['unit testing', 'unit tests', 'jest', 'vitest', 'pytest', 'junit', 'mocha', 'automated testing', 'tdd'] },
   { canonical: 'End-to-End Testing', category: 'swe', aliases: ['end-to-end testing', 'e2e testing', 'playwright', 'cypress', 'selenium'] },
-  { canonical: 'Debugging', category: 'swe', aliases: ['debugging', 'debug', 'troubleshooting', 'root cause analysis'] },
+  { canonical: 'Debugging', category: 'swe', aliases: ['debugging', 'debug', 'troubleshooting'] },
   { canonical: 'Data Structures & Algorithms', category: 'swe', aliases: ['data structures & algorithms', 'data structures and algorithms', 'data structures', 'algorithms', 'dsa'] },
   { canonical: 'Object-Oriented Programming', category: 'swe', aliases: ['object-oriented programming', 'object oriented programming', 'oop'] },
   { canonical: 'Code Review', category: 'swe', aliases: ['code review', 'code reviews', 'pull requests'] },
@@ -268,7 +275,7 @@ export const SKILL_DICTIONARY: SkillEntry[] = [
   { canonical: 'dbt', category: 'data', aliases: ['dbt', 'data build tool'] },
   { canonical: 'Apache Spark', category: 'data', aliases: ['apache spark', 'pyspark', 'spark'] },
   { canonical: 'Airflow', category: 'data', aliases: ['airflow', 'apache airflow'] },
-  { canonical: 'Forecasting', category: 'data', aliases: ['forecasting', 'time series', 'predictive modeling', 'demand forecasting'] },
+  { canonical: 'Forecasting', category: 'data', aliases: ['forecasting', 'time series', 'predictive modeling'] },
   { canonical: 'Google Analytics', category: 'data', aliases: ['google analytics', 'ga4', 'web analytics'] },
   { canonical: 'Reporting', category: 'data', aliases: ['reporting', 'automated reporting', 'ad-hoc reporting', 'executive reporting'] },
   { canonical: 'Data Warehousing', category: 'data', aliases: ['data warehousing', 'data warehouse', 'redshift'] },
@@ -282,7 +289,7 @@ export const SKILL_DICTIONARY: SkillEntry[] = [
   // =========================================================================
   { canonical: 'Figma', category: 'design', aliases: ['figma'] },
   { canonical: 'Wireframing', category: 'design', aliases: ['wireframing', 'wireframes', 'wireframe'] },
-  { canonical: 'Prototyping', category: 'design', aliases: ['prototyping', 'rapid prototyping', 'interactive prototypes', 'clickable prototypes'] },
+  { canonical: 'Prototyping', category: 'design', aliases: ['prototyping', 'rapid prototyping', 'interactive prototypes', 'clickable prototypes', 'hardware prototyping', 'prototype testing'] },
   { canonical: 'UI/UX Design', category: 'design', aliases: ['ui/ux', 'ui/ux design', 'ux design', 'ui design', 'user experience', 'product design', 'interaction design'] },
   { canonical: 'Design Systems', category: 'design', aliases: ['design systems', 'design system', 'component library', 'style guide'] },
   { canonical: 'Information Architecture', category: 'design', aliases: ['information architecture'] },
@@ -295,4 +302,45 @@ export const SKILL_DICTIONARY: SkillEntry[] = [
   { canonical: 'Microsoft Office', category: 'design', aliases: ['microsoft office', 'ms office', 'microsoft 365'] },
   { canonical: 'Asana / Trello', category: 'design', aliases: ['asana', 'trello', 'monday.com', 'clickup'] },
   { canonical: 'Postman', category: 'design', aliases: ['postman', 'swagger', 'openapi'] },
+
+  // =========================================================================
+  // MECHANICAL & INDUSTRIAL ENGINEERING
+  // =========================================================================
+  { canonical: 'CAD', category: 'engineering', aliases: ['computer-aided design', '3d cad', '2d cad', 'cad modeling', 'cad design'], caseSensitiveAliases: ['CAD'] },
+  { canonical: 'SolidWorks', category: 'engineering', aliases: ['solidworks', 'solid works', '3d solidworks'] },
+  { canonical: 'AutoCAD', category: 'engineering', aliases: ['autocad', 'auto cad'] },
+  { canonical: 'MATLAB', category: 'engineering', aliases: ['matlab', 'simulink', 'matlab/simulink'] },
+  { canonical: 'FEA', category: 'engineering', aliases: ['finite element analysis', 'structural simulation', 'ansys', 'abaqus'], caseSensitiveAliases: ['FEA'] },
+  { canonical: 'Root Cause Analysis', category: 'engineering', aliases: ['root cause analysis', '5 whys', 'fishbone diagram', 'fmea', 'failure mode analysis'], caseSensitiveAliases: ['RCA', 'FMEA'] },
+  { canonical: 'Six Sigma', category: 'engineering', aliases: ['six sigma', 'lean six sigma', 'dmaic', 'green belt', 'yellow belt'] },
+  { canonical: 'Quality Assurance', category: 'engineering', aliases: ['quality assurance', 'quality control', 'iso 9001', 'statistical process control', 'quality engineering'], caseSensitiveAliases: ['QA', 'QC', 'SPC'] },
+  { canonical: 'Manufacturing', category: 'engineering', aliases: ['manufacturing', 'design for manufacturing', 'lean manufacturing', 'production engineering', 'cnc machining', '3d printing'], caseSensitiveAliases: ['DFM'] },
+  { canonical: 'BOM', category: 'engineering', aliases: ['bill of materials', 'bom management', 'engineering bom'], caseSensitiveAliases: ['BOM'] },
+  { canonical: 'GD&T', category: 'engineering', aliases: ['gd&t', 'geometric dimensioning', 'tolerance analysis', 'engineering drawings'] },
+  { canonical: 'Testing & Validation', category: 'engineering', aliases: ['testing & validation', 'mechanical testing', 'verification and validation', 'test plans', 'bench testing', 'lab testing'] },
+
+  // =========================================================================
+  // DIGITAL MARKETING & GROWTH
+  // =========================================================================
+  { canonical: 'Paid Social', category: 'marketing', aliases: ['paid social', 'social media advertising', 'linkedin ads', 'tiktok ads', 'paid acquisition'] },
+  { canonical: 'Meta Ads', category: 'marketing', aliases: ['meta ads', 'facebook ads', 'instagram ads', 'meta ads manager', 'meta business suite'] },
+  { canonical: 'Content Strategy', category: 'marketing', aliases: ['content strategy', 'content marketing', 'editorial calendar', 'copywriting', 'brand storytelling'] },
+  { canonical: 'Conversion Rate Optimization', category: 'marketing', aliases: ['conversion rate optimization', 'landing page optimization', 'funnel optimization'], caseSensitiveAliases: ['CRO'] },
+  { canonical: 'Email Marketing', category: 'marketing', aliases: ['email marketing', 'lifecycle marketing', 'klaviyo', 'mailchimp', 'drip campaigns', 'newsletter campaigns'] },
+  { canonical: 'Campaign Analytics', category: 'marketing', aliases: ['campaign analytics', 'campaign performance', 'campaign roi', 'roas', 'attribution modeling', 'marketing attribution'] },
+  { canonical: 'Brand Positioning', category: 'marketing', aliases: ['brand positioning', 'brand strategy', 'brand identity', 'brand awareness', 'brand guidelines'] },
+  { canonical: 'HubSpot', category: 'marketing', aliases: ['hubspot', 'hubspot crm', 'hubspot marketing'] },
+
+  // =========================================================================
+  // OPERATIONS & SUPPLY CHAIN
+  // =========================================================================
+  { canonical: 'Supply Chain Management', category: 'operations', aliases: ['supply chain management', 'supply chain', 'supply chain analytics', 'end-to-end supply chain'], caseSensitiveAliases: ['SCM'] },
+  { canonical: 'Inventory Optimization', category: 'operations', aliases: ['inventory optimization', 'inventory management', 'safety stock', 'reorder point', 'sku rationalization', 'stock control'] },
+  { canonical: 'Lean Operations', category: 'operations', aliases: ['lean operations', 'lean methodology', 'lean', 'kaizen', '5s', 'continuous improvement', 'value stream mapping'] },
+  { canonical: 'ERP / SAP', category: 'operations', aliases: ['erp', 'sap', 'sap s/4hana', 'sap erp', 'oracle erp', 'netsuite'] },
+  { canonical: 'Procurement', category: 'operations', aliases: ['procurement', 'strategic sourcing', 'supplier negotiation', 'purchasing', 'rfq', 'rfp'] },
+  { canonical: 'Logistics', category: 'operations', aliases: ['logistics', 'freight', 'warehousing', 'distribution', '3pl', 'fulfillment', 'transportation management'] },
+  { canonical: 'Process Mapping', category: 'operations', aliases: ['process mapping', 'workflow mapping', 'standard operating procedures', 'bottleneck analysis', 'bpmn'], caseSensitiveAliases: ['SOP'] },
+  { canonical: 'Demand Forecasting', category: 'operations', aliases: ['demand forecasting', 'sales & operations planning', 's&op', 'capacity planning', 'inventory forecasting'] },
+  { canonical: 'KPI Tracking', category: 'operations', aliases: ['kpi tracking', 'operational kpis', 'otif', 'on-time delivery', 'service level', 'sla tracking'] },
 ];

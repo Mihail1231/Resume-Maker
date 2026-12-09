@@ -2,40 +2,43 @@
 
 **Live Demo URL:** https://rolefit-resume-tailor.vercel.app/
 
-RoleFit Resume Tailor helps students and early-career applicants tailor their CV to any internship or graduate job description in real time—with a live **RoleFit Score (0–100%)**, 1-click XYZ impact bullets, an **ATS Quick Check**, client-side PDF/DOCX CV upload, and crisp 1- or 2-page A4 PDF export.
+RoleFit Resume Tailor helps university students and early-career applicants tailor their CV to any job description in real time—with **100% browser-side privacy**, a **Multi-Role Workspace** (`Base CV` + tailored versions per application), a live **RoleFit Score (0–100%)**, 1-click XYZ impact bullets with educational coaching tips, an **ATS Quick Check**, client-side PDF/DOCX CV upload, **Day / Night mode**, and crisp 1- or 2-page A4 PDF export.
 
 ---
 
 ## Option A — 30-Second Quick Demo (No CV Needed)
 
-1. **Launch Demo Mode:** Open the landing page (`/`) and click **Try Interactive Demo**.
-2. **Explore Profiles & Target Role Presets:**
-   - Toggle between the two fictional student profiles in the **Quick Demo Mode** bar: **HSG Sample** (*Lukas Weber*) and **Tech Sample** (*Maya Lin*).
-   - Switch between the two target-role tracks and click any preset job description to watch the live **RoleFit Score** update:
+1. **Launch Demo Mode:** Open the landing page (`/`) and click **Try Interactive Demo** (use the **Day / Night** toggle in the top navbar anytime—the A4 resume sheet always stays crisp white paper).
+2. **Explore Profiles & 10 Target Role Presets (3 Tracks):**
+   - Switch between fictional student profiles in **Quick Demo Mode**: **HSG Sample** (*Lukas Weber*) and **Tech Sample** (*Maya Lin*).
+   - Browse the 3 target-role tabs and click any of the **10 preset job descriptions** to watch the live **RoleFit Score** update:
      - **Business & Finance (HSG):** *Strategy Consulting*, *M&A / IB Analyst*, *VC / PE Intern*, *Founder's Associate*
      - **Tech & Product:** *PM Intern*, *SWE Intern*, *Data / BA Intern*
-3. **Close Keyword Gaps in 1 Click:**
-   - Click 2–3 amber **Missing Keywords** pills to open the inline action drawer.
-   - Click **+ Add to Skills** or pick an Experience/Project entry and click **+ Insert Bullet** to insert a tailored XYZ/STAR impact bullet. Watch the keyword turn green, the RoleFit Score jump, and the A4 preview update immediately.
+     - **Eng, Marketing & Ops:** *Mech / Ind. Eng*, *Digital Marketing*, *Ops & Supply Chain*
+3. **Tailor Multiple Roles With Multi-Role Workspace:**
+   - Click the **Workspace Switcher** pill (`Base CV`) in the top bar → **+ New Tailored Version** (e.g., `Consulting – Firm A` or `Marketing – Brand B`) to clone your `Base CV` without overwriting it.
+   - Switch between saved versions anytime to compare independent RoleFit scores across applications (you can also **Rename**, **Duplicate**, **Set as Base CV**, or **Delete** non-base versions).
+4. **Close Keyword Gaps With 1-Click Bullets & Coaching Tips:**
+   - Look for priority badges like **`3× in post`** (indicating how often a skill appears in the job posting—mention it once naturally, no need to repeat).
+   - Click 2–3 amber **Missing Keywords** pills to read the tailored **"Why this matters"** coaching tip, then click **+ Add to Skills** or pick an Experience/Project entry and click **+ Insert Bullet** to add a customizable XYZ/STAR impact bullet.
    - *(Tip: Always replace `[bracketed placeholders]` with your real projects and metrics before exporting.)*
-4. **Upgrade Bullets With ATS Quick Check:**
-   - Scroll to the **ATS Quick Check** card to inspect quantified-impact coverage, bullet density, and weak starter verbs (e.g., *"Worked on"*, *"Assisted with"*).
-   - Click any suggested action-verb chip to rewrite a weak opener in 1 click.
-5. **Check Page Fit & Export PDF:**
-   - Above the A4 preview on the right, toggle **Target: 1 Page | 2 Pages** to verify page-fit guidance and clean page-break dividers (you can also switch between **Modern**, **Executive**, and **Minimalist** templates under **Edit Resume → 1. Customize Design & Layout**).
-   - Click **Export PDF** in the top-right toolbar and choose **Save as PDF** in the browser print dialog for a clean, selectable-text ATS PDF.
+5. **Upgrade Bullets With ATS Quick Check:**
+   - Scroll to **ATS Quick Check** to review quantified-impact coverage, 1-page / 2-page density, weak starter verbs (with 1-click strong-verb upgrades), and concise **"Why this matters"** explanations under each check.
+6. **Check Page Fit & Export PDF:**
+   - Above the sticky A4 preview on the right, toggle **1 Page | 2 Pages** (or switch between **Modern**, **Executive**, and **Minimalist** templates and 7 self-hosted fonts under **Edit Resume → 1. Customize Design & Layout**).
+   - Click **Export PDF** in the top-right toolbar and choose **Save as PDF** for a clean, selectable-text ATS PDF.
 
 ---
 
 ## Option B — Test With Your Own CV
 
-1. **Open the Importer:** Click **Upload CV (PDF / DOCX)** on the landing page or **Upload CV** in the builder toolbar.
+1. **Upload Your Base CV:** Click **Upload CV (PDF / DOCX)** on the landing page or **Upload CV** in the builder toolbar.
 2. **Upload or Paste:**
-   - Drag and drop a `.pdf` or `.docx` resume—the parser handles both **US** single-column resumes and **European / DACH / HSG** two-column date-rail CVs (`MM.YYYY` dates, international phone formats, and Swiss GPA scales).
-   - Prefer plain text or using a scanned/image-only PDF? Switch to the **Paste CV Text** tab instead.
-3. **Review Import Preview:** Inspect the detected counts (Experience, Education, Projects, Skills, Languages) in the **Import Preview** step and click **Apply to Resume** (you can fine-tune any field afterward under **Edit Resume**).
-4. **Tailor to Any Real Job Description:** Switch to **RoleFit Tailor**, paste any job posting into the **Target Job Description** box, and use the live **RoleFit Score**, Missing Keywords drawer, and **ATS Quick Check** to tailor your CV before exporting.
-5. **Save Versions Locally:** Use **Backup JSON** / **Import JSON** in the top toolbar to save or switch between role-specific versions of your CV.
+   - Drag and drop a `.pdf` or `.docx` resume—supports both **US** single-column resumes and **European / DACH / HSG** two-column date-rail CVs (`MM.YYYY` dates, international phone formats, and Swiss GPA scales).
+   - Using a scanned/image-only PDF or custom design? Switch to the **Paste CV Text** tab instead.
+3. **Review & Apply:** Inspect detected counts in **Import Preview** and click **Apply to Resume** (fine-tune any field under **Edit Resume**).
+4. **Branch Tailored Versions per Application:** Open the top-bar **Workspace Switcher** → **+ New Tailored Version** (cloning your `Base CV`), switch to **RoleFit Tailor**, paste any real job description, and tailor for that specific role while keeping your `Base CV` untouched.
+5. **Save JSON Backups:** Use **Backup JSON** / **Import JSON** in the top toolbar to export or restore any version locally.
 
 ---
 
@@ -51,15 +54,15 @@ npm run dev
 ```
 
 Open **`http://localhost:3000`** in your browser.  
-*(Optional: run `npm run build` to generate a fully static production export in `out/`, including the local PDF.js worker `out/pdf.worker.min.mjs`.)*
+*(Optional: run `npm run build` to generate a static export in `out/`, including `out/pdf.worker.min.mjs` and self-hosted `.woff2` fonts.)*
 
 ---
 
 ## Privacy & Data Handling
 
-- **100% Client-Side:** All CV parsing (`pdfjs-dist` and `mammoth`), keyword matching, and ATS checks run strictly inside your browser.
-- **Zero Uploads or Accounts:** No sign-up, no API keys, and no files or personal details are ever sent to an external server.
-- **Local Persistence:** Your draft resume and pasted job description auto-save in browser `localStorage` and can be wiped at any time via **Clear All**.
+- **100% Browser-Side:** All PDF/DOCX parsing (`pdfjs-dist` and `mammoth`), keyword matching, Multi-Role Workspace storage, and ATS checks execute strictly inside your browser.
+- **Zero Uploads or Accounts:** No sign-up, no API keys, and no files or personal details are ever sent to any server.
+- **Local Persistence:** All workspace versions, job descriptions, and your Day/Night preference auto-save in browser `localStorage` and can be cleared anytime via **Clear All**.
 
 ---
 

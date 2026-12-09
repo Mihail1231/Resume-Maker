@@ -11,13 +11,11 @@ import SkillsForm from '@/components/editor/SkillsForm';
 import ResumePreview from '@/components/preview/ResumePreview';
 import RoleFitPanel from '@/components/rolefit/RoleFitPanel';
 import CvImportModal from '@/components/rolefit/CvImportModal';
+import WorkspaceSwitcher from '@/components/rolefit/WorkspaceSwitcher';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 import { ParsedCvResult } from '@/lib/rolefit/cvParser';
 import { SectionId, SpacingOption } from '@/types/resume';
-import {
-  analyzeRoleFit,
-  ROLEFIT_JD_STORAGE_KEY,
-  ROLEFIT_PRESET_STORAGE_KEY,
-} from '@/lib/rolefit/analyzer';
+import { analyzeRoleFit } from '@/lib/rolefit/analyzer';
 import { PresetJD } from '@/lib/rolefit/demoData';
 import {
   FileText,
@@ -63,6 +61,12 @@ const FONTS = [
 function BuilderWorkspace() {
   const {
     resumeData,
+    activeVersionId,
+    jobDescription,
+    selectedPresetId,
+    setJobDescription,
+    selectPresetJobDescription,
+    clearJobDescription,
     setTemplate,
     setThemeColor,
     setFontFamily,
@@ -116,13 +120,10 @@ function BuilderWorkspace() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Left-panel workspace mode & RoleFit JD state
+  // Left-panel workspace mode & CV import modal state
   const [workspaceMode, setWorkspaceMode] = useState<'edit' | 'tailor'>('edit');
   const [isCvModalOpen, setIsCvModalOpen] = useState(false);
   const [importToast, setImportToast] = useState<string | null>(null);
-  const [jdText, setJdText] = useState('');
-  const [activePresetId, setActivePresetId] = useState<string | null>(null);
-  const jdHydratedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,19 +138,9 @@ function BuilderWorkspace() {
           setIsCvModalOpen(true);
           setWorkspaceMode('tailor');
         }
-
-        const savedJd = localStorage.getItem(ROLEFIT_JD_STORAGE_KEY);
-        if (savedJd !== null) {
-          setJdText(savedJd);
-        }
-        const savedPreset = localStorage.getItem(ROLEFIT_PRESET_STORAGE_KEY);
-        if (savedPreset) {
-          setActivePresetId(savedPreset);
-        }
       } catch {
-        // ignore storage errors
+        // ignore URL parse errors
       }
-      jdHydratedRef.current = true;
     });
 
     return () => {
@@ -157,38 +148,21 @@ function BuilderWorkspace() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!jdHydratedRef.current) return;
-    try {
-      localStorage.setItem(ROLEFIT_JD_STORAGE_KEY, jdText);
-      if (activePresetId) {
-        localStorage.setItem(ROLEFIT_PRESET_STORAGE_KEY, activePresetId);
-      } else {
-        localStorage.removeItem(ROLEFIT_PRESET_STORAGE_KEY);
-      }
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [jdText, activePresetId]);
-
   const roleFitAnalysis = useMemo(
-    () => analyzeRoleFit(resumeData, jdText),
-    [resumeData, jdText]
+    () => analyzeRoleFit(resumeData, jobDescription),
+    [resumeData, jobDescription]
   );
 
   const handleJdChange = (value: string) => {
-    setJdText(value);
-    setActivePresetId(null);
+    setJobDescription(value, null);
   };
 
   const handleSelectPreset = (preset: PresetJD) => {
-    setJdText(preset.description);
-    setActivePresetId(preset.id);
+    selectPresetJobDescription(preset.id, preset.description);
   };
 
   const handleClearJd = () => {
-    setJdText('');
-    setActivePresetId(null);
+    clearJobDescription();
   };
 
   const handleJumpToEditor = (section: 'experience' | 'projects' | 'skills') => {
@@ -210,10 +184,10 @@ function BuilderWorkspace() {
 
   const scorePillClass =
     roleFitAnalysis.score >= 75
-      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 light:bg-emerald-50 light:text-emerald-800 light:border-emerald-300'
       : roleFitAnalysis.score >= 50
-      ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-      : 'bg-rose-500/20 text-rose-300 border-rose-500/30';
+      ? 'bg-amber-500/20 text-amber-300 border-amber-500/30 light:bg-amber-50 light:text-amber-800 light:border-amber-300'
+      : 'bg-rose-500/20 text-rose-300 border-rose-500/30 light:bg-rose-50 light:text-rose-700 light:border-rose-300';
 
   // Accordion state
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
@@ -244,54 +218,58 @@ function BuilderWorkspace() {
   return (
     <div className="min-h-screen bg-surface flex flex-col text-text-primary">
       {/* Header Toolbar */}
-      <header className="h-16 border-b border-border bg-surface-light fixed top-0 left-0 right-0 z-40 px-6 flex items-center justify-between no-print print:hidden glass">
-        <div className="flex items-center gap-4">
+      <header className="h-16 border-b border-border bg-surface-light fixed top-0 left-0 right-0 z-40 px-4 lg:px-6 flex items-center justify-between gap-2 no-print print:hidden glass">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <StaticLink
             href="/"
-            className="p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
+            className="p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors shrink-0"
             title="Back to Landing Page"
             aria-label="Back to landing page"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4.5 h-4.5" />
           </StaticLink>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
               <Target className="w-4.5 h-4.5 text-white" />
             </div>
-            <span className="font-bold tracking-tight hidden sm:inline">
+            <span className="font-bold tracking-tight hidden xl:inline">
               RoleFit <span className="text-primary-light">Tailor</span>
             </span>
           </div>
+          <div className="h-5 w-px bg-border hidden sm:block shrink-0" />
+          <WorkspaceSwitcher />
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <ThemeToggle compact />
+
           <button
             type="button"
             onClick={() => setIsCvModalOpen(true)}
-            className="btn text-xs px-3 py-2 flex items-center gap-1.5 bg-accent/15 text-accent border border-accent/35 hover:bg-accent/25 print:hidden no-print"
+            className="btn text-xs px-2.5 py-2 flex items-center gap-1.5 bg-accent/15 text-accent border border-accent/35 hover:bg-accent/25 light:bg-cyan-50 light:text-cyan-800 light:border-cyan-300 light:hover:bg-cyan-100 print:hidden no-print"
             title="Upload an existing PDF or DOCX CV to auto-fill your resume"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span>Upload CV</span>
+            <span className="hidden lg:inline">Upload CV</span>
           </button>
 
           <button
             onClick={loadSampleData}
-            className="btn btn-ghost text-xs px-3 py-2 flex items-center gap-1.5"
+            className="btn btn-ghost text-xs px-2.5 py-2 flex items-center gap-1.5"
             title="Load template placeholder data to see how it works"
           >
             <Sparkles className="w-3.5 h-3.5 text-accent animate-pulse" />
-            <span className="hidden md:inline">Demo Data</span>
+            <span className="hidden xl:inline">Demo Data</span>
           </button>
           
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="btn btn-ghost text-xs px-3 py-2 flex items-center gap-1.5"
+            className="btn btn-ghost text-xs px-2.5 py-2 flex items-center gap-1.5"
             title="Import from JSON file"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Import JSON</span>
+            <span className="hidden xl:inline">Import JSON</span>
           </button>
           <input
             type="file"
@@ -303,25 +281,25 @@ function BuilderWorkspace() {
 
           <button
             onClick={exportJSON}
-            className="btn btn-ghost text-xs px-3 py-2 flex items-center gap-1.5"
+            className="btn btn-ghost text-xs px-2.5 py-2 flex items-center gap-1.5"
             title="Export as backup JSON file"
           >
             <Download className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Backup JSON</span>
+            <span className="hidden xl:inline">Backup JSON</span>
           </button>
 
           <button
             onClick={resetData}
-            className="btn btn-danger text-xs px-3 py-2 flex items-center gap-1.5"
-            title="Reset/Clear form data"
+            className="btn btn-danger text-xs px-2.5 py-2 flex items-center gap-1.5"
+            title="Reset/Clear active version data"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Clear All</span>
+            <span className="hidden xl:inline">Clear All</span>
           </button>
 
           <button
             onClick={triggerPrint}
-            className="btn btn-primary text-xs px-4 py-2 flex items-center gap-1.5"
+            className="btn btn-primary text-xs px-3.5 py-2 flex items-center gap-1.5"
             title="Print or Save as PDF"
           >
             <FileText className="w-3.5 h-3.5" />
@@ -385,13 +363,13 @@ function BuilderWorkspace() {
           {importToast && (
             <div
               role="status"
-              className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 text-xs font-medium flex items-center justify-between gap-2 print:hidden no-print"
+              className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 light:bg-emerald-50 light:border-emerald-300 light:text-emerald-900 text-xs font-medium flex items-center justify-between gap-2 print:hidden no-print"
             >
               <span>{importToast}</span>
               <button
                 type="button"
                 onClick={() => setImportToast(null)}
-                className="text-emerald-300/70 hover:text-emerald-100 text-xs font-bold cursor-pointer"
+                className="text-emerald-300/70 hover:text-emerald-100 light:text-emerald-700 light:hover:text-emerald-950 text-xs font-bold cursor-pointer"
               >
                 Dismiss
               </button>
@@ -400,9 +378,10 @@ function BuilderWorkspace() {
 
           {workspaceMode === 'tailor' ? (
             <RoleFitPanel
-              jdText={jdText}
+              key={activeVersionId}
+              jdText={jobDescription}
               onJdChange={handleJdChange}
-              activePresetId={activePresetId}
+              activePresetId={selectedPresetId}
               onSelectPreset={handleSelectPreset}
               onClearJd={handleClearJd}
               analysis={roleFitAnalysis}
@@ -455,7 +434,9 @@ function BuilderWorkspace() {
                         key={c.value}
                         onClick={() => setThemeColor(c.value)}
                         className={`w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center ${
-                          resumeData.themeColor === c.value ? 'border-white scale-110' : 'border-transparent hover:scale-105'
+                          resumeData.themeColor === c.value
+                            ? 'border-white light:border-slate-900 ring-2 ring-primary/50 scale-110'
+                            : 'border-transparent hover:scale-105'
                         }`}
                         style={{ backgroundColor: c.value }}
                         title={c.name}
@@ -707,8 +688,8 @@ function BuilderWorkspace() {
           </footer>
         </div>
 
-        {/* Right Panel: Live PDF Preview */}
-        <div className="w-full lg:w-[55%] flex flex-col bg-surface overflow-hidden">
+        {/* Right Panel: Sticky Live PDF Preview */}
+        <div className="w-full lg:w-[55%] flex flex-col bg-surface overflow-hidden lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]">
           <ResumePreview />
         </div>
       </div>

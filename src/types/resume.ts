@@ -81,6 +81,21 @@ export interface ResumeData {
   sectionOrder?: SectionId[];
 }
 
+export interface ResumeWorkspaceVersion {
+  id: string;
+  name: string;
+  isBase: boolean;
+  resumeData: ResumeData;
+  jobDescription: string;
+  selectedPresetId: string | null;
+  updatedAt: string;
+}
+
+export interface ResumeWorkspaceStore {
+  activeVersionId: string;
+  versions: ResumeWorkspaceVersion[];
+}
+
 export const DEFAULT_RESUME_DATA: ResumeData = {
   personalInfo: {
     fullName: '',

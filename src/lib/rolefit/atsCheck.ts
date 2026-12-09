@@ -29,6 +29,15 @@ export interface AtsCheckResult {
   densityHint: string;
 }
 
+export const ATS_COACHING_TIPS = {
+  quantifiedImpact:
+    'Recruiters spend ~6 seconds scanning; numbers (%, CHF/$, team size) prove tangible outcomes rather than generic duties.',
+  pageDensity:
+    'Clean A4 pacing prevents cramped walls of text or awkward half-empty pages in PDF review.',
+  weakVerbs:
+    "Passive openers like 'Worked on' hide ownership; strong action verbs show what you personally led or built.",
+} as const;
+
 interface WeakRule {
   pattern: RegExp;
   label: string;

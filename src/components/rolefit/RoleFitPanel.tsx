@@ -9,8 +9,11 @@ import {
 } from '@/lib/rolefit/demoData';
 import { RoleFitAnalysis } from '@/lib/rolefit/analyzer';
 import { CATEGORY_LABELS, SkillCategory } from '@/lib/rolefit/dictionary';
-import { getBulletTemplatesForKeyword } from '@/lib/rolefit/bulletTemplates';
-import { runAtsQuickCheck, WeakBulletFlag } from '@/lib/rolefit/atsCheck';
+import {
+  getBulletTemplatesForKeyword,
+  getKeywordWhyItMatters,
+} from '@/lib/rolefit/bulletTemplates';
+import { ATS_COACHING_TIPS, runAtsQuickCheck, WeakBulletFlag } from '@/lib/rolefit/atsCheck';
 import {
   Sparkles,
   GraduationCap,
@@ -35,6 +38,10 @@ import {
   TrendingUp,
   Rocket,
   Building2,
+  Cog,
+  Megaphone,
+  Truck,
+  Lightbulb,
 } from 'lucide-react';
 
 interface RoleFitPanelProps {
@@ -51,6 +58,7 @@ interface RoleFitPanelProps {
 interface ActiveDrawerKeyword {
   keyword: string;
   category: SkillCategory | 'domain';
+  jdMentions: number;
 }
 
 interface TargetEntryOption {
@@ -64,8 +72,9 @@ function getScoreTheme(score: number) {
   if (score >= 75) {
     return {
       label: 'Strong RoleFit',
-      textColor: 'text-emerald-400',
-      badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      textColor: 'text-emerald-400 light:text-emerald-700',
+      badgeBg:
+        'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 light:bg-emerald-50 light:text-emerald-800 light:border-emerald-300',
       barBg: 'bg-emerald-500',
       strokeColor: '#10b981',
     };
@@ -73,16 +82,18 @@ function getScoreTheme(score: number) {
   if (score >= 50) {
     return {
       label: 'Getting Closer',
-      textColor: 'text-amber-400',
-      badgeBg: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      textColor: 'text-amber-400 light:text-amber-700',
+      badgeBg:
+        'bg-amber-500/15 text-amber-300 border-amber-500/30 light:bg-amber-50 light:text-amber-800 light:border-amber-300',
       barBg: 'bg-amber-500',
       strokeColor: '#f59e0b',
     };
   }
   return {
     label: 'Needs Tailoring',
-    textColor: 'text-rose-400',
-    badgeBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    textColor: 'text-rose-400 light:text-rose-700',
+    badgeBg:
+      'bg-rose-500/15 text-rose-300 border-rose-500/30 light:bg-rose-50 light:text-rose-700 light:border-rose-300',
     barBg: 'bg-rose-500',
     strokeColor: '#f43f5e',
   };
@@ -104,6 +115,12 @@ function getTrackIcon(track: PresetJD['roleTrack']) {
       return Code2;
     case 'data':
       return BarChart3;
+    case 'engineering':
+      return Cog;
+    case 'marketing':
+      return Megaphone;
+    case 'operations':
+      return Truck;
   }
 }
 
@@ -117,7 +134,7 @@ function renderHighlightedBullet(text: string) {
     part.startsWith('[') && part.endsWith(']') ? (
       <span
         key={idx}
-        className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-200 font-medium"
+        className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-200 light:bg-amber-100 light:text-amber-900 font-medium"
       >
         {part}
       </span>
@@ -153,10 +170,10 @@ export default function RoleFitPanel({
   const [insertedTemplateIds, setInsertedTemplateIds] = useState<Record<string, boolean>>({});
   const [actionToast, setActionToast] = useState<string | null>(null);
 
-  const activePresetTrackGroup: PresetTrackGroup = useMemo(() => {
+  const activePresetTrackGroup = useMemo<PresetTrackGroup>(() => {
     if (selectedTrackGroup) return selectedTrackGroup;
-    const match = PRESET_INTERNSHIP_JDS.find((p) => p.id === activePresetId);
-    return match ? match.trackGroup : 'business';
+    const found = PRESET_INTERNSHIP_JDS.find((p) => p.id === activePresetId);
+    return found?.trackGroup || 'business';
   }, [selectedTrackGroup, activePresetId]);
 
   const visiblePresets = useMemo(
@@ -166,18 +183,18 @@ export default function RoleFitPanel({
 
   const isResumeEmpty =
     !resumeData.personalInfo.fullName &&
-    !resumeData.summary &&
     resumeData.workExperience.length === 0 &&
     resumeData.projects.length === 0 &&
     resumeData.skills.length === 0;
 
-  const targetEntries = useMemo<TargetEntryOption[]>(() => {
+  // Build list of available target Experience & Project entries for 1-click bullet insertion
+  const targetEntries: TargetEntryOption[] = useMemo(() => {
     const expOptions: TargetEntryOption[] = resumeData.workExperience.map((exp, idx) => ({
       key: `experience:${exp.id}`,
       type: 'experience',
       id: exp.id,
-      label: `Experience · ${exp.position || `Role ${idx + 1}`}${
-        exp.company ? ` @ ${exp.company}` : ''
+      label: `Experience · ${exp.position || exp.company || `Role ${idx + 1}`}${
+        exp.position && exp.company ? ` @ ${exp.company}` : ''
       }`,
     }));
     const projOptions: TargetEntryOption[] = resumeData.projects.map((proj, idx) => ({
@@ -194,46 +211,61 @@ export default function RoleFitPanel({
     return targetEntries.find((t) => t.key === selectedTargetKey) || targetEntries[0];
   }, [targetEntries, selectedTargetKey]);
 
-  const atsCheck = useMemo(() => runAtsQuickCheck(resumeData), [resumeData]);
-
   const drawerTemplates = useMemo(() => {
     if (!activeDrawer) return [];
     return getBulletTemplatesForKeyword(activeDrawer.keyword, activeDrawer.category);
   }, [activeDrawer]);
 
-  const showToast = (message: string) => {
-    setActionToast(message);
+  const drawerWhyItMatters = useMemo(() => {
+    if (!activeDrawer) return '';
+    return getKeywordWhyItMatters(
+      activeDrawer.keyword,
+      activeDrawer.category,
+      activeDrawer.jdMentions
+    );
+  }, [activeDrawer]);
+
+  const atsCheck = useMemo(() => runAtsQuickCheck(resumeData), [resumeData]);
+
+  const showToast = (msg: string) => {
+    setActionToast(msg);
     window.setTimeout(() => {
-      setActionToast((prev) => (prev === message ? null : prev));
-    }, 2800);
+      setActionToast((prev) => (prev === msg ? null : prev));
+    }, 3200);
   };
 
   const handleLoadStudentSample = () => {
     loadStudentSampleData();
-    setActiveDrawer(null);
-    setInsertedTemplateIds({});
     setLoadedSampleLabel('Maya Lin');
-    window.setTimeout(() => {
-      setLoadedSampleLabel((prev) => (prev === 'Maya Lin' ? null : prev));
-    }, 2500);
+    setSelectedTrackGroup('tech');
+    setActiveDrawer(null);
+    if (!jdText.trim()) {
+      const swePreset = PRESET_INTERNSHIP_JDS.find((p) => p.id === 'swe-intern');
+      if (swePreset) onSelectPreset(swePreset);
+    }
+    window.setTimeout(() => setLoadedSampleLabel(null), 2200);
   };
 
   const handleLoadBusinessSample = () => {
     loadBusinessSampleData();
-    setActiveDrawer(null);
-    setInsertedTemplateIds({});
     setLoadedSampleLabel('Lukas Weber');
-    window.setTimeout(() => {
-      setLoadedSampleLabel((prev) => (prev === 'Lukas Weber' ? null : prev));
-    }, 2500);
+    setSelectedTrackGroup('business');
+    setActiveDrawer(null);
+    const consultingPreset = PRESET_INTERNSHIP_JDS.find((p) => p.id === 'strategy-consulting');
+    if (consultingPreset) onSelectPreset(consultingPreset);
+    window.setTimeout(() => setLoadedSampleLabel(null), 2200);
   };
 
-  const handleMissingPillClick = (keyword: string, category: SkillCategory | 'domain') => {
+  const handleMissingPillClick = (
+    keyword: string,
+    category: SkillCategory | 'domain',
+    jdMentions: number
+  ) => {
     if (activeDrawer?.keyword === keyword) {
       setActiveDrawer(null);
       return;
     }
-    setActiveDrawer({ keyword, category });
+    setActiveDrawer({ keyword, category, jdMentions });
     setInsertedTemplateIds({});
   };
 
@@ -246,7 +278,9 @@ export default function RoleFitPanel({
     if (!effectiveTarget) return;
     appendBulletToEntry(effectiveTarget.type, effectiveTarget.id, bulletText);
     setInsertedTemplateIds((prev) => ({ ...prev, [templateId]: true }));
-    showToast(`Inserted bullet into ${effectiveTarget.label.replace(/^(Experience|Project) · /, '')}`);
+    showToast(
+      `Inserted bullet into ${effectiveTarget.label.replace(/^(Experience|Project) · /, '')}`
+    );
   };
 
   const handleSwapWeakVerb = (flag: WeakBulletFlag, verb: string, rewrittenBullet: string) => {
@@ -276,10 +310,10 @@ export default function RoleFitPanel({
 
   const densityBadgeClass =
     atsCheck.densityStatus === 'optimal'
-      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 light:bg-emerald-50 light:text-emerald-800 light:border-emerald-300'
       : atsCheck.densityStatus === 'light'
-      ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-      : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30 light:bg-cyan-50 light:text-cyan-800 light:border-cyan-300'
+      : 'bg-amber-500/15 text-amber-300 border-amber-500/30 light:bg-amber-50 light:text-amber-800 light:border-amber-300';
 
   const quantifiedBarClass =
     atsCheck.quantifiedPercent >= 60
@@ -294,16 +328,16 @@ export default function RoleFitPanel({
       {actionToast && (
         <div
           role="status"
-          className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 text-xs font-medium flex items-center justify-between gap-2 animate-fade-in-up print:hidden no-print"
+          className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 light:bg-emerald-50 light:border-emerald-300 light:text-emerald-900 text-xs font-medium flex items-center justify-between gap-2 animate-fade-in-up print:hidden no-print"
         >
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 light:text-emerald-600 shrink-0" />
             <span>{actionToast}</span>
           </span>
           <button
             type="button"
             onClick={() => setActionToast(null)}
-            className="text-emerald-300/70 hover:text-emerald-100 cursor-pointer"
+            className="text-emerald-300/70 hover:text-emerald-100 light:text-emerald-700 light:hover:text-emerald-950 cursor-pointer"
             aria-label="Dismiss notification"
           >
             <X className="w-3.5 h-3.5" />
@@ -325,7 +359,7 @@ export default function RoleFitPanel({
               <button
                 type="button"
                 onClick={onOpenCvImport}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-accent/15 text-accent border border-accent/35 hover:bg-accent/25 transition-colors cursor-pointer print:hidden no-print"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-accent/15 text-accent border border-accent/35 hover:bg-accent/25 light:bg-cyan-50 light:text-cyan-800 light:border-cyan-300 light:hover:bg-cyan-100 transition-colors cursor-pointer print:hidden no-print"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload CV (PDF / DOCX)</span>
@@ -334,13 +368,13 @@ export default function RoleFitPanel({
             <button
               type="button"
               onClick={handleLoadBusinessSample}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 hover:bg-indigo-500/25 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 hover:bg-indigo-500/25 light:bg-indigo-50 light:text-indigo-700 light:border-indigo-300 light:hover:bg-indigo-100 transition-colors cursor-pointer"
               title="Load fictional HSG Business Innovation student resume (Lukas Weber)"
             >
               {loadedSampleLabel === 'Lukas Weber' ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-300">Loaded Lukas</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-400 light:text-emerald-600" />
+                  <span className="text-emerald-300 light:text-emerald-700">Loaded Lukas</span>
                 </>
               ) : (
                 <>
@@ -352,13 +386,13 @@ export default function RoleFitPanel({
             <button
               type="button"
               onClick={handleLoadStudentSample}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-primary/15 text-primary-light border border-primary/30 hover:bg-primary/25 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-primary/15 text-primary-light border border-primary/30 hover:bg-primary/25 light:bg-blue-50 light:text-blue-700 light:border-blue-300 light:hover:bg-blue-100 transition-colors cursor-pointer"
               title="Load Tech & CS student sample resume (Maya Lin)"
             >
               {loadedSampleLabel === 'Maya Lin' ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-300">Loaded Maya</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-400 light:text-emerald-600" />
+                  <span className="text-emerald-300 light:text-emerald-700">Loaded Maya</span>
                 </>
               ) : (
                 <>
@@ -370,21 +404,21 @@ export default function RoleFitPanel({
           </div>
         </div>
 
-        {/* Preset Role Track Category Tabs */}
+        {/* Preset Role Track Category Tabs (3 tracks, 10 presets) */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] text-text-muted">Target Role Presets:</span>
+            <span className="text-[11px] text-text-muted">Target Role Presets (10):</span>
             <div
               role="tablist"
               aria-label="Preset target role categories"
-              className="inline-flex p-0.5 rounded-lg bg-surface border border-border print:hidden no-print"
+              className="inline-flex flex-wrap p-0.5 rounded-lg bg-surface border border-border print:hidden no-print"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activePresetTrackGroup === 'business'}
                 onClick={() => setSelectedTrackGroup('business')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
                   activePresetTrackGroup === 'business'
                     ? 'bg-primary text-white shadow-xs'
                     : 'text-text-secondary hover:text-text-primary'
@@ -397,13 +431,26 @@ export default function RoleFitPanel({
                 role="tab"
                 aria-selected={activePresetTrackGroup === 'tech'}
                 onClick={() => setSelectedTrackGroup('tech')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
                   activePresetTrackGroup === 'tech'
                     ? 'bg-primary text-white shadow-xs'
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 Tech &amp; Product
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activePresetTrackGroup === 'eng_mkt_ops'}
+                onClick={() => setSelectedTrackGroup('eng_mkt_ops')}
+                className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                  activePresetTrackGroup === 'eng_mkt_ops'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                Eng, Marketing &amp; Ops
               </button>
             </div>
           </div>
@@ -426,7 +473,7 @@ export default function RoleFitPanel({
                   }}
                   className={`flex items-start gap-2 p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-primary/15 border-primary text-text-primary shadow-sm'
+                      ? 'bg-primary/15 border-primary text-text-primary shadow-sm light:bg-blue-50 light:border-blue-500'
                       : 'bg-surface/70 border-border text-text-secondary hover:border-border-light hover:text-text-primary'
                   }`}
                 >
@@ -492,16 +539,19 @@ export default function RoleFitPanel({
 
         <div className="flex items-center justify-between text-[11px] text-text-muted">
           <span>100% local matching &middot; Zero data leaves your browser</span>
-          <span className="text-emerald-400/80">Auto-saved locally</span>
+          <span className="text-emerald-400/90 light:text-emerald-700 font-medium">
+            Auto-saved locally
+          </span>
         </div>
       </div>
 
       {/* Empty Resume Gentle Prompt */}
       {isResumeEmpty && (
-        <div className="p-3.5 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-between gap-3 print:hidden no-print">
+        <div className="p-3.5 rounded-xl bg-primary/10 border border-primary/25 light:bg-blue-50 light:border-blue-200 flex items-center justify-between gap-3 print:hidden no-print">
           <p className="text-xs text-text-secondary leading-relaxed">
-            Your resume is currently blank. Load the student sample resume or switch to{' '}
-            <span className="font-semibold text-text-primary">Edit Resume</span> to enter your details.
+            Your resume is currently blank. Load a sample resume or switch to{' '}
+            <span className="font-semibold text-text-primary">Edit Resume</span> to enter your
+            details.
           </p>
           <button
             type="button"
@@ -523,7 +573,7 @@ export default function RoleFitPanel({
             Paste a Job Description to Calculate Your RoleFit Score
           </h3>
           <p className="text-xs text-text-secondary max-w-sm mx-auto leading-relaxed">
-            Pick one of the preset job descriptions above or paste any role description. RoleFit
+            Pick one of the 10 preset job descriptions above or paste any role description. RoleFit
             instantly normalizes synonyms and lets you insert tailored impact bullets in 1 click.
           </p>
         </div>
@@ -550,7 +600,7 @@ export default function RoleFitPanel({
                     cy="40"
                     r={radius}
                     fill="none"
-                    stroke="rgba(148, 163, 184, 0.15)"
+                    stroke="rgba(148, 163, 184, 0.2)"
                     strokeWidth="7"
                   />
                   <circle
@@ -596,7 +646,7 @@ export default function RoleFitPanel({
                   )}
                 </p>
 
-                <div className="w-full h-2 rounded-full bg-surface overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-surface-lighter/70 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ease-out ${scoreTheme.barBg}`}
                     style={{ width: `${analysis.score}%` }}
@@ -608,20 +658,37 @@ export default function RoleFitPanel({
 
           {/* Missing Keywords (Clickable Amber Pills) + Inline Action Drawer */}
           <div className="p-4 rounded-xl bg-surface-light border border-border space-y-3 print:hidden no-print">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400" />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-text-primary">
-                  Missing Keywords ({analysis.missingCount})
-                </h4>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-400 light:text-amber-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-text-primary">
+                    Missing Keywords ({analysis.missingCount})
+                  </h4>
+                </div>
+                <span className="text-[11px] text-amber-300/90 light:text-amber-800 font-medium">
+                  Click any skill to add or insert a bullet
+                </span>
               </div>
-              <span className="text-[11px] text-amber-300/80">
-                Click any skill to add or insert a bullet
-              </span>
+
+              {/* Unambiguous Frequency Badge Micro-Legend */}
+              {analysis.missingKeywords.some((item) => item.jdMentions > 1) && (
+                <p
+                  data-testid="frequency-legend"
+                  className="text-[11px] text-text-muted leading-relaxed"
+                >
+                  Badges like{' '}
+                  <span className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-200 light:bg-amber-100 light:text-amber-900 font-semibold text-[10px]">
+                    3&times; in post
+                  </span>{' '}
+                  show how often a skill appears in the job posting (higher priority) — mention it
+                  once naturally, no need to repeat.
+                </p>
+              )}
             </div>
 
             {analysis.missingKeywords.length === 0 ? (
-              <p className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2">
+              <p className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 light:bg-emerald-50 light:text-emerald-800 light:border-emerald-300 rounded-lg px-3 py-2">
                 Every detected job description keyword is covered in your resume!
               </p>
             ) : (
@@ -636,19 +703,21 @@ export default function RoleFitPanel({
                     <button
                       key={item.keyword}
                       type="button"
-                      onClick={() => handleMissingPillClick(item.keyword, item.category)}
-                      title={`Click to add "${item.keyword}" • ${categoryName} • Mentioned ${item.jdMentions}x in Job Description`}
+                      onClick={() =>
+                        handleMissingPillClick(item.keyword, item.category, item.jdMentions)
+                      }
+                      title={`Click to add "${item.keyword}" • ${categoryName} • Mentioned ${item.jdMentions}× in this job posting (higher priority — include once naturally)`}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-amber-500/25 text-amber-100 border-amber-400 ring-2 ring-amber-400/30'
-                          : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20 hover:border-amber-400/60'
+                          ? 'bg-amber-500/25 text-amber-100 border-amber-400 ring-2 ring-amber-400/30 light:bg-amber-200 light:text-amber-950 light:border-amber-500'
+                          : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20 hover:border-amber-400/60 light:bg-amber-50 light:text-amber-900 light:border-amber-300 light:hover:bg-amber-100'
                       }`}
                     >
                       <Plus className="w-3 h-3 shrink-0" />
                       <span>{item.keyword}</span>
                       {item.jdMentions > 1 && (
-                        <span className="text-[10px] font-bold px-1 rounded bg-amber-500/20 text-amber-200">
-                          {item.jdMentions}&times;
+                        <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-200 light:bg-amber-200/80 light:text-amber-950">
+                          {item.jdMentions}&times; in post
                         </span>
                       )}
                     </button>
@@ -659,7 +728,10 @@ export default function RoleFitPanel({
 
             {/* Inline 1-Click Skill & XYZ Impact-Bullet Inserter Drawer */}
             {activeDrawer && (
-              <div className="mt-3 p-3.5 rounded-xl bg-surface border border-amber-500/40 space-y-3.5 shadow-lg print:hidden no-print">
+              <div
+                data-testid="missing-keyword-drawer"
+                className="mt-3 p-3.5 rounded-xl bg-surface border border-amber-500/40 light:border-amber-400 space-y-3.5 shadow-lg print:hidden no-print"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -671,6 +743,11 @@ export default function RoleFitPanel({
                           ? 'Role Term'
                           : CATEGORY_LABELS[activeDrawer.category as SkillCategory]}
                       </span>
+                      {activeDrawer.jdMentions > 1 && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 light:bg-amber-100 light:text-amber-900 light:border-amber-300">
+                          {activeDrawer.jdMentions}&times; in post
+                        </span>
+                      )}
                     </div>
                     <p className="text-[11px] text-text-muted mt-0.5">
                       Add directly to your Skills section or insert a student-ready XYZ bullet.
@@ -686,10 +763,24 @@ export default function RoleFitPanel({
                   </button>
                 </div>
 
+                {/* Educational "Why This Matters" Coaching Callout */}
+                <div
+                  data-testid="drawer-why-it-matters"
+                  className="flex items-start gap-2 p-2.5 rounded-lg bg-primary/10 border border-primary/25 light:bg-blue-50 light:border-blue-200 text-[11px] text-text-secondary leading-relaxed print:hidden no-print"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-primary-light shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-text-primary">Why this matters:</strong>{' '}
+                    {drawerWhyItMatters}
+                  </span>
+                </div>
+
                 {/* Action 1: 1-Click Add to Skills */}
-                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-surface-light/70 border border-border">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-surface-light/80 border border-border">
                   <div className="text-xs text-text-secondary">
-                    Quickly list <span className="font-semibold text-text-primary">{activeDrawer.keyword}</span> in your Technical Skills
+                    Quickly list{' '}
+                    <span className="font-semibold text-text-primary">{activeDrawer.keyword}</span>{' '}
+                    in your Technical Skills
                   </div>
                   <button
                     type="button"
@@ -697,8 +788,8 @@ export default function RoleFitPanel({
                     onClick={() => handleAddSkillFromDrawer(activeDrawer.keyword)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                       isDrawerKeywordInSkills
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 cursor-default'
-                        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25 cursor-pointer'
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 light:bg-emerald-100 light:text-emerald-800 light:border-emerald-300 cursor-default'
+                        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25 light:bg-emerald-50 light:text-emerald-800 light:border-emerald-300 light:hover:bg-emerald-100 cursor-pointer'
                     }`}
                   >
                     {isDrawerKeywordInSkills ? (
@@ -763,10 +854,10 @@ export default function RoleFitPanel({
                         return (
                           <div
                             key={tpl.id}
-                            className="p-3 rounded-lg bg-surface-light/60 border border-border hover:border-border-light transition-colors space-y-2"
+                            className="p-3 rounded-lg bg-surface-light/80 border border-border hover:border-border-light transition-colors space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/15 text-primary-light">
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/15 text-primary-light light:bg-blue-50 light:text-blue-700">
                                 {tpl.tag}
                               </span>
                               <button
@@ -775,8 +866,8 @@ export default function RoleFitPanel({
                                 onClick={() => handleInsertBullet(tpl.id, tpl.text)}
                                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
                                   isInserted
-                                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 cursor-default'
-                                    : 'bg-primary/15 text-primary-light border-primary/35 hover:bg-primary/25 cursor-pointer'
+                                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 light:bg-emerald-100 light:text-emerald-800 light:border-emerald-300 cursor-default'
+                                    : 'bg-primary/15 text-primary-light border-primary/35 hover:bg-primary/25 light:bg-blue-50 light:text-blue-700 light:border-blue-300 light:hover:bg-blue-100 cursor-pointer'
                                 }`}
                               >
                                 {isInserted ? (
@@ -803,11 +894,14 @@ export default function RoleFitPanel({
                 </div>
 
                 {/* Ethical Placeholder Reminder */}
-                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200/90">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 light:bg-amber-50 light:border-amber-300 text-[11px] text-amber-200/90 light:text-amber-900">
                   <div className="flex items-center gap-2">
-                    <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <Info className="w-3.5 h-3.5 text-amber-400 light:text-amber-600 shrink-0" />
                     <span>
-                      Replace <code className="font-mono text-amber-100">[bracketed placeholders]</code>{' '}
+                      Replace{' '}
+                      <code className="font-mono text-amber-100 light:text-amber-950 font-semibold">
+                        [bracketed placeholders]
+                      </code>{' '}
                       with your real projects and metrics before exporting.
                     </span>
                   </div>
@@ -819,7 +913,7 @@ export default function RoleFitPanel({
                           effectiveTarget.type === 'experience' ? 'experience' : 'projects'
                         )
                       }
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-amber-100 underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-amber-100 light:text-amber-800 light:hover:text-amber-950 underline cursor-pointer"
                     >
                       <span>Customize in Editor</span>
                       <ArrowUpRight className="w-3 h-3" />
@@ -834,7 +928,7 @@ export default function RoleFitPanel({
           <div className="p-4 rounded-xl bg-surface-light border border-border space-y-3 print:hidden no-print">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 light:text-emerald-600" />
                 <h4 className="text-xs font-bold uppercase tracking-wider text-text-primary">
                   Matched Keywords ({analysis.matchedCount})
                 </h4>
@@ -855,12 +949,12 @@ export default function RoleFitPanel({
                   return (
                     <span
                       key={item.keyword}
-                      title={`Matched in: ${item.locations.join(', ')} • Mentioned ${item.jdMentions}x in Job Description`}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+                      title={`Matched in: ${item.locations.join(', ')} • Mentioned ${item.jdMentions}× in Job Description`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 light:bg-emerald-50 light:text-emerald-900 light:border-emerald-300"
                     >
-                      <Check className="w-3 h-3 shrink-0 text-emerald-400" />
+                      <Check className="w-3 h-3 shrink-0 text-emerald-400 light:text-emerald-600" />
                       <span>{item.keyword}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-200/90">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-200/90 light:bg-emerald-100 light:text-emerald-800">
                         {visibleLocations.join(', ')}
                         {extraCount > 0 ? ` +${extraCount}` : ''}
                       </span>
@@ -905,14 +999,21 @@ export default function RoleFitPanel({
               )}
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-surface overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-surface-lighter/70 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ease-out ${quantifiedBarClass}`}
               style={{ width: `${atsCheck.quantifiedPercent}%` }}
             />
           </div>
           <p className="text-[11px] text-text-muted">
-            Counts Experience &amp; Project bullets containing measurable numbers, %, $, or +.
+            Counts Experience &amp; Project bullets containing measurable numbers, %, CHF/$, or +.
+          </p>
+          <p
+            data-testid="ats-tip-quantified"
+            className="text-[11px] text-text-secondary bg-surface/70 border border-border/70 rounded-lg px-2.5 py-1.5 leading-relaxed print:hidden no-print"
+          >
+            <span className="font-semibold text-primary-light">Why this matters:</span>{' '}
+            {ATS_COACHING_TIPS.quantifiedImpact}
           </p>
         </div>
 
@@ -920,7 +1021,7 @@ export default function RoleFitPanel({
         <div className="border-t border-border/60 pt-3 space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-text-primary">
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <Zap className="w-3.5 h-3.5 text-amber-400 light:text-amber-600" />
               <span>Weak Starter Verbs ({atsCheck.weakBullets.length})</span>
             </div>
             {atsCheck.weakBullets.length > 0 && (
@@ -928,14 +1029,22 @@ export default function RoleFitPanel({
             )}
           </div>
 
+          <p
+            data-testid="ats-tip-verbs"
+            className="text-[11px] text-text-secondary bg-surface/70 border border-border/70 rounded-lg px-2.5 py-1.5 leading-relaxed print:hidden no-print"
+          >
+            <span className="font-semibold text-primary-light">Why this matters:</span>{' '}
+            {ATS_COACHING_TIPS.weakVerbs}
+          </p>
+
           {atsCheck.totalBullets === 0 ? (
             <p className="text-xs text-text-muted italic">
-              Add Experience or Project bullets (or load the Student Sample) to run verb &amp; metric
+              Add Experience or Project bullets (or load a Sample Resume) to run verb &amp; metric
               checks.
             </p>
           ) : atsCheck.weakBullets.length === 0 ? (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 light:bg-emerald-50 light:border-emerald-300 text-xs text-emerald-300 light:text-emerald-800">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 light:text-emerald-600" />
               <span>All {atsCheck.totalBullets} bullets start with strong action verbs!</span>
             </div>
           ) : (
@@ -950,13 +1059,13 @@ export default function RoleFitPanel({
                       {flag.targetType === 'experience' ? 'Experience' : 'Project'} &middot;{' '}
                       {flag.entryTitle}
                     </span>
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 light:bg-rose-50 light:text-rose-700 light:border-rose-300 shrink-0">
                       Weak opener
                     </span>
                   </div>
 
                   <p className="text-xs text-text-secondary leading-relaxed">
-                    <span className="underline decoration-rose-400 decoration-wavy underline-offset-2 text-rose-300 font-semibold">
+                    <span className="underline decoration-rose-400 light:decoration-rose-600 decoration-wavy underline-offset-2 text-rose-300 light:text-rose-700 font-semibold">
                       {flag.weakPhrase}
                     </span>
                     {flag.originalText.slice(flag.weakPhrase.length)}
@@ -972,7 +1081,7 @@ export default function RoleFitPanel({
                           handleSwapWeakVerb(flag, suggestion.verb, suggestion.rewrittenBullet)
                         }
                         title={`Replace bullet with: "${suggestion.rewrittenBullet}"`}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-primary/15 text-primary-light border border-primary/30 hover:bg-primary hover:text-white transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-primary/15 text-primary-light border border-primary/30 hover:bg-primary hover:text-white light:bg-blue-50 light:text-blue-700 light:border-blue-300 light:hover:bg-primary light:hover:text-white transition-colors cursor-pointer"
                       >
                         <span>{suggestion.verb}</span>
                       </button>
@@ -984,11 +1093,20 @@ export default function RoleFitPanel({
           )}
         </div>
 
-        {/* 1-Page Density Guidance */}
-        <p className="text-[11px] text-text-muted border-t border-border/60 pt-2.5">
-          <span className="font-semibold text-text-secondary">1-Page Check:</span>{' '}
-          {atsCheck.densityHint}
-        </p>
+        {/* 1-Page / 2-Page Density Guidance */}
+        <div className="border-t border-border/60 pt-2.5 space-y-1.5">
+          <p className="text-[11px] text-text-muted">
+            <span className="font-semibold text-text-secondary">1-Page / 2-Page Density:</span>{' '}
+            {atsCheck.densityHint}
+          </p>
+          <p
+            data-testid="ats-tip-density"
+            className="text-[11px] text-text-secondary bg-surface/70 border border-border/70 rounded-lg px-2.5 py-1.5 leading-relaxed print:hidden no-print"
+          >
+            <span className="font-semibold text-primary-light">Why this matters:</span>{' '}
+            {ATS_COACHING_TIPS.pageDensity}
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -153,18 +153,18 @@ export default function ResumePreview() {
             title={`Content height: ${contentHeightPx}px vs. ${pageTarget}-page A4 target (${targetLimitPx}px)`}
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border no-print print:hidden ${
               fitsTarget
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 light:bg-emerald-50 light:text-emerald-800 light:border-emerald-300'
+                : 'bg-amber-500/15 text-amber-300 border-amber-500/35 light:bg-amber-50 light:text-amber-800 light:border-amber-300'
             }`}
           >
             {fitsTarget ? (
               <>
-                <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                <CheckCircle2 className="w-3 h-3 text-emerald-400 light:text-emerald-600" />
                 <span>{pageTarget === 1 ? 'Fits 1 page' : 'Fits 2 pages'}</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="w-3 h-3 text-amber-400" />
+                <AlertTriangle className="w-3 h-3 text-amber-400 light:text-amber-600" />
                 <span>Spills to {estimatedPages} pages</span>
               </>
             )}
@@ -206,7 +206,7 @@ export default function ResumePreview() {
             <button
               type="button"
               onClick={() => setSpacing('compact')}
-              className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary/15 text-primary-light border border-primary/30 hover:bg-primary/25 transition-colors cursor-pointer no-print print:hidden"
+              className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary/15 text-primary-light border border-primary/30 hover:bg-primary/25 light:bg-blue-50 light:text-blue-700 light:border-blue-300 light:hover:bg-blue-100 transition-colors cursor-pointer no-print print:hidden"
             >
               Switch to Compact
             </button>

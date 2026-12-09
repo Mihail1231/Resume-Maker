@@ -1,6 +1,6 @@
 import { ResumeData } from '@/types/resume';
 
-export type PresetTrackGroup = 'business' | 'tech';
+export type PresetTrackGroup = 'business' | 'tech' | 'eng_mkt_ops';
 
 export interface PresetJD {
   id: string;
@@ -9,7 +9,17 @@ export interface PresetJD {
   company: string;
   location: string;
   trackGroup: PresetTrackGroup;
-  roleTrack: 'consulting' | 'finance' | 'vc' | 'gtm' | 'pm' | 'swe' | 'data';
+  roleTrack:
+    | 'consulting'
+    | 'finance'
+    | 'vc'
+    | 'gtm'
+    | 'pm'
+    | 'swe'
+    | 'data'
+    | 'engineering'
+    | 'marketing'
+    | 'operations';
   description: string;
 }
 
@@ -414,5 +424,84 @@ Qualifications:
 - Pursuing an undergraduate degree in Data Science, Business Analytics, Statistics, Economics, or Computer Science.
 - Hands-on experience with SQL, Excel, Python, and Data Analysis.
 - Familiarity with Tableau, Power BI, and Dashboarding best practices.`,
+  },
+
+  // =========================================================================
+  // ENGINEERING, MARKETING & OPERATIONS TRACKS
+  // =========================================================================
+  {
+    id: 'mech-eng-intern',
+    label: 'Mechanical / Industrial Engineering Intern',
+    shortLabel: 'Mech / Ind. Eng',
+    company: 'Helios Precision Systems',
+    location: 'Zurich / Munich',
+    trackGroup: 'eng_mkt_ops',
+    roleTrack: 'engineering',
+    description: `Role: Mechanical & Industrial Engineering Intern
+Company: Helios Precision Systems
+
+About the Role:
+Join our R&D and Manufacturing Engineering team designing precision electro-mechanical assemblies and improving factory line reliability.
+
+What You'll Do:
+- Model 3D assemblies and detailed production drawings using CAD, SolidWorks, and AutoCAD with proper GD&T tolerances.
+- Run structural and thermal simulations with FEA and analyze test telemetry in MATLAB.
+- Build and iterate functional hardware via rapid Prototyping (3D printing / CNC) and execute structured Testing & Validation plans.
+- Maintain accurate engineering BOM (Bill of Materials) documentation and collaborate with Manufacturing on Design for Manufacturing (DFM).
+- Support Root Cause Analysis (FMEA / 5 Whys), Six Sigma process improvements, and ISO 9001 Quality Assurance audits on the assembly floor.
+
+Qualifications:
+- Pursuing a B.Sc. or M.Sc. in Mechanical Engineering, Industrial Engineering, or Mechatronics.
+- Hands-on proficiency in SolidWorks, CAD, MATLAB, FEA, and Quality Assurance fundamentals.`,
+  },
+  {
+    id: 'digital-marketing-intern',
+    label: 'Digital Marketing & Growth Intern',
+    shortLabel: 'Digital Marketing',
+    company: 'Klara Consumer Goods',
+    location: 'Berlin / Remote',
+    trackGroup: 'eng_mkt_ops',
+    roleTrack: 'marketing',
+    description: `Role: Digital Marketing & Growth Intern
+Company: Klara Consumer Goods
+
+About the Role:
+Partner with our European Growth team to scale customer acquisition, sharpen brand storytelling, and run high-velocity digital campaigns across DACH and EU markets.
+
+What You'll Do:
+- Plan and optimize Paid Social and Meta Ads campaigns (Facebook & Instagram Ads) alongside SEM (Google Ads) and technical SEO initiatives.
+- Track funnel performance in Google Analytics (GA4) and Campaign Analytics dashboards to improve ROAS and lower acquisition costs.
+- Lead landing-page Conversion Rate Optimization (CRO) and structured A/B Testing experiments across web and mobile touchpoints.
+- Execute Content Strategy calendars, lifecycle Email Marketing flows, and lead-nurturing automations in HubSpot.
+- Collaborate with design and brand leads to maintain consistent Brand Positioning across paid, organic, and CRM channels.
+
+Qualifications:
+- Studying Marketing, Business Administration, Communications, or Economics with strong analytical curiosity.
+- Familiarity with Google Analytics (GA4), SEO, Meta Ads, HubSpot, and A/B Testing.`,
+  },
+  {
+    id: 'ops-supply-chain-intern',
+    label: 'Operations & Supply Chain Intern',
+    shortLabel: 'Ops & Supply Chain',
+    company: 'AlpineLogistics Group',
+    location: 'Basel / Zurich',
+    trackGroup: 'eng_mkt_ops',
+    roleTrack: 'operations',
+    description: `Role: Operations & Supply Chain Intern
+Company: AlpineLogistics Group
+
+About the Role:
+Work alongside our European Supply Chain and Fulfillment leaders to optimize inventory flows, cut lead times, and standardize warehouse and vendor operations.
+
+What You'll Do:
+- Support end-to-end Supply Chain Management, Inventory Optimization (safety stock & reorder models), and weekly Demand Forecasting (S&OP).
+- Analyze order and warehouse data in ERP / SAP, Excel, and SQL to strengthen KPI Tracking (OTIF, lead time, and fill rate).
+- Drive Lean Operations and Six Sigma continuous-improvement sprints through Process Mapping and bottleneck elimination.
+- Coordinate Logistics scheduling, carrier capacity, Procurement RFQs, and Vendor Management scorecards across regional suppliers.
+- Present operational recommendations and cost-reduction roadmaps to cross-functional Operations Management stakeholders.
+
+Qualifications:
+- Pursuing a Bachelor or Master in Supply Chain Management, Industrial Engineering, Business Administration, or Operations.
+- Strong quantitative skills in Excel, SQL, ERP / SAP exposure, and Lean / Six Sigma concepts.`,
   },
 ];
